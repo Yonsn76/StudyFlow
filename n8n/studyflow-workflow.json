@@ -1,0 +1,143 @@
+{
+  "name": "StudyFlow AI - Voice to Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studyflow/transcribe",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-receive",
+      "name": "Webhook - Receive Audio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "operation": "transcribe",
+        "resource": "audio",
+        "options": {
+          "language": "={{ $json.language || 'es' }}",
+          "response_format": "json"
+        }
+      },
+      "id": "openai-transcribe",
+      "name": "OpenAI - Transcribe Audio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Eres un asistente de estudio experto. Tu tarea es analizar transcripciones de clases o notas de voz y generar:\n1. Un resumen conciso con los puntos clave\n2. Una lista de conceptos importantes\n3. Fechas o datos relevantes mencionados\n4. Preguntas de repaso sugeridas\n\nResponde en formato JSON con las siguientes claves: summary, keyPoints, importantDates, reviewQuestions"
+            },
+            {
+              "role": "user",
+              "content": "Analiza la siguiente transcripción y genera el contenido de estudio:\n\n{{ $json.text }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokens": 2000
+        }
+      },
+      "id": "openai-summarize",
+      "name": "OpenAI - Generate Summary",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = JSON.parse($input.first().json.message.content);\n\nreturn {\n  json: {\n    id: Date.now().toString(),\n    createdAt: new Date().toISOString(),\n    transcription: $('OpenAI - Transcribe Audio').first().json.text,\n    summary: response.summary,\n    keyPoints: response.keyPoints,\n    importantDates: response.importantDates,\n    reviewQuestions: response.reviewQuestions,\n    status: 'completed'\n  }\n};"
+      },
+      "id": "code-format",
+      "name": "Format Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Receive Audio": {
+      "main": [
+        [
+          {
+            "node": "OpenAI - Transcribe Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - Transcribe Audio": {
+      "main": [
+        [
+          {
+            "node": "OpenAI - Generate Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - Generate Summary": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["studyflow", "ai", "transcription"]
+}

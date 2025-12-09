@@ -1,13 +1,17 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Platform, View } from 'react-native';
-import { useColorScheme } from 'react-native';
+import { View, useColorScheme } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { MaterialSymbols } from '@/components/MaterialSymbols';
-import { BlurView } from 'expo-blur';
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const insets = useSafeAreaInsets();
+
+  // Navbar pegado a los botones del sistema
+  const bottomOffset = insets.bottom;
 
   return (
     <Tabs
@@ -15,10 +19,10 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           position: 'absolute',
-          bottom: 24,
-          left: 24,
-          right: 24,
-          height: 64,
+          bottom: bottomOffset,
+          left: 20,
+          right: 20,
+          height: 60,
           borderRadius: 16,
           backgroundColor: isDark ? 'rgba(31, 35, 15, 0.7)' : 'rgba(255, 255, 255, 0.8)',
           borderTopWidth: 0,
@@ -27,8 +31,12 @@ export default function TabLayout() {
           shadowOffset: { width: 0, height: 0 },
           shadowOpacity: isDark ? 0.3 : 0.1,
           shadowRadius: 20,
+          paddingHorizontal: 8,
         },
         tabBarShowLabel: false,
+        tabBarItemStyle: {
+          paddingVertical: 8,
+        },
         tabBarBackground: () => (
           <View style={{
             position: 'absolute',
@@ -40,10 +48,7 @@ export default function TabLayout() {
             overflow: 'hidden',
             borderWidth: 1,
             borderColor: 'rgba(255, 255, 255, 0.1)',
-          }}>
-           {/* If we had BlurView, we would use it here, but keeping it simple with rgba for now as BlurView requires extra setup sometimes */}
-           {/* Actually nativewind handles styles well. Let's just rely on the background color with alpha */}
-          </View>
+          }} />
         ),
       }}>
       <Tabs.Screen
@@ -58,12 +63,12 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="search"
+        name="chat"
         options={{
-          title: 'Search',
+          title: 'Chat',
           tabBarIcon: ({ focused }) => (
             <View className={`items-center justify-center w-12 h-12 rounded-xl`}>
-               <MaterialSymbols name="search" size={26} color={focused ? '#ccff00' : (isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)')} />
+               <MaterialSymbols name="chat" size={26} color={focused ? '#ccff00' : (isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)')} filled={focused} />
             </View>
           ),
         }}

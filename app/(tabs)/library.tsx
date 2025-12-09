@@ -1,11 +1,16 @@
-import React from 'react';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { GlassPanel } from '@/components/GlassPanel';
 import { MaterialSymbols } from '@/components/MaterialSymbols';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useRouter } from 'expo-router';
+import React from 'react';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function LibraryScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 16) + 120;
+  const { t } = useLanguage();
 
   return (
     <View className="flex-1 bg-background-light dark:bg-[#0a0a0a]">
@@ -15,14 +20,14 @@ export default function LibraryScreen() {
         <View className="absolute bottom-[-10%] left-[-20%] w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[100px] opacity-30" />
       </View>
 
-      <View className="flex-1 pt-14 pb-24">
+      <View className="flex-1 pt-14">
         {/* Header */}
         <View className="flex-row items-center justify-between px-5 pb-4">
             <View>
                 <Text className="text-xs font-semibold text-primary tracking-wider uppercase mb-1">StudyFlow</Text>
                 <View className="flex-row items-center gap-2">
                     <MaterialSymbols name="graphic_eq" size={24} color="white" />
-                    <Text className="text-white text-lg font-bold">Recordings</Text>
+                    <Text className="text-white text-lg font-bold">{t('recordings')}</Text>
                 </View>
             </View>
             <TouchableOpacity className="w-10 h-10 rounded-full bg-white/5 border border-white/10 items-center justify-center">
@@ -32,7 +37,7 @@ export default function LibraryScreen() {
 
         {/* Headline */}
         <View className="px-5 pb-4">
-             <Text className="text-white text-[32px] font-bold leading-tight tracking-tight">Library</Text>
+             <Text className="text-white text-[32px] font-bold leading-tight tracking-tight">{t('library')}</Text>
         </View>
 
         {/* Search Bar */}
@@ -44,7 +49,7 @@ export default function LibraryScreen() {
                 <GlassPanel className="h-12 w-full rounded-xl flex-row items-center">
                     <TextInput
                         className="flex-1 pl-12 pr-4 text-white text-base h-full"
-                        placeholder="Search notes, dates, keywords..."
+                        placeholder={t('searchPlaceholder')}
                         placeholderTextColor="rgba(255,255,255,0.3)"
                     />
                 </GlassPanel>
@@ -54,15 +59,15 @@ export default function LibraryScreen() {
         {/* Filter Chips */}
         <View className="mb-6">
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}>
-                <FilterChip label="All" active />
-                <FilterChip label="Lectures" />
-                <FilterChip label="Ideas" />
-                <FilterChip label="Seminars" />
+                <FilterChip label={t('all')} active />
+                <FilterChip label={t('lectures')} />
+                <FilterChip label={t('ideas')} />
+                <FilterChip label={t('seminars')} />
             </ScrollView>
         </View>
 
         {/* Recordings List */}
-        <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: 100, gap: 16 }}>
+        <ScrollView className="flex-1 px-5" contentContainerStyle={{ paddingBottom: bottomPadding, gap: 16 }}>
             {/* Active Playing Card */}
             <View className="bg-[rgba(204,255,0,0.03)] border border-[rgba(204,255,0,0.3)] rounded-2xl p-4 gap-4 overflow-hidden relative">
                  {/* Glowing corner accent */}

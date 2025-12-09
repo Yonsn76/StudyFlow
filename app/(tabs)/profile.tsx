@@ -1,11 +1,22 @@
-import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Switch } from 'react-native';
 import { GlassPanel } from '@/components/GlassPanel';
 import { MaterialSymbols } from '@/components/MaterialSymbols';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Image, Modal, ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 16) + 120;
+  const { language, setLanguage, t } = useLanguage();
+  const [showLanguageModal, setShowLanguageModal] = useState(false);
+
+  const languageNames: Record<string, string> = {
+    en: 'English',
+    es: 'Español',
+  };
 
   return (
     <View className="flex-1 bg-background-light dark:bg-background-dark relative">
@@ -22,11 +33,11 @@ export default function ProfileScreen() {
             className="w-10 h-10 items-center justify-center rounded-full hover:bg-white/10">
             <MaterialSymbols name="arrow_back_ios_new" size={20} color="white" />
         </TouchableOpacity>
-        <Text className="text-white text-lg font-bold tracking-tight">Settings</Text>
+        <Text className="text-white text-lg font-bold tracking-tight">{t('settings')}</Text>
         <View className="w-10" />
       </GlassPanel>
 
-      <ScrollView className="flex-1 px-4 pt-28" contentContainerStyle={{ paddingBottom: 100, gap: 24 }}>
+      <ScrollView className="flex-1 px-4 pt-28" contentContainerStyle={{ paddingBottom: bottomPadding, gap: 24 }}>
         {/* Profile Header */}
         <View className="items-center gap-5 pt-4">
             <View className="relative">
@@ -48,7 +59,7 @@ export default function ProfileScreen() {
             </View>
 
             <TouchableOpacity className="items-center justify-center rounded-full h-10 px-6 bg-white/5 border border-white/10 w-36">
-                <Text className="text-primary text-sm font-bold tracking-wide">Edit Profile</Text>
+                <Text className="text-primary text-sm font-bold tracking-wide">{t('editProfile')}</Text>
             </TouchableOpacity>
         </View>
 
@@ -56,31 +67,83 @@ export default function ProfileScreen() {
         <View className="bg-white/5 border border-white/10 rounded-xl overflow-hidden mb-8">
             {/* Group: Account */}
             <View className="px-5 py-3 border-b border-white/10">
-                <Text className="text-xs font-semibold text-primary uppercase tracking-wider opacity-80">Account</Text>
+                <Text className="text-xs font-semibold text-primary uppercase tracking-wider opacity-80">{t('account')}</Text>
             </View>
             <View>
-                <SettingItem icon="person" label="Personal Information" />
-                <SettingItem icon="workspace_premium" label="Subscription" badge="Pro" />
-                <SettingItem icon="lock" label="Change Password" />
+                <SettingItem icon="person" label={t('personalInfo')} />
+                <SettingItem icon="lock" label={t('changePassword')} />
             </View>
 
             {/* Divider Header */}
             <View className="px-5 py-3 border-y border-white/10 bg-black/10">
-                 <Text className="text-xs font-semibold text-primary uppercase tracking-wider opacity-80">Sync & Data</Text>
+                 <Text className="text-xs font-semibold text-primary uppercase tracking-wider opacity-80">{t('syncData')}</Text>
             </View>
             <View>
-                <SettingItem icon="cloud_sync" label="iCloud Sync" toggle />
-                <SettingItem icon="backup" label="Backup Notes" />
-                <SettingItem icon="delete_sweep" label="Clear Cache" destructive />
+                <SettingItem icon="cloud_sync" label={t('cloudSync')} toggle />
+                <SettingItem icon="backup" label={t('backupNotes')} />
+                <SettingItem icon="delete_sweep" label={t('clearCache')} destructive />
             </View>
+
+            {/* Language Section */}
+            <View className="px-5 py-3 border-y border-white/10 bg-black/10">
+                 <Text className="text-xs font-semibold text-primary uppercase tracking-wider opacity-80">{t('language')}</Text>
+            </View>
+            <TouchableOpacity 
+                onPress={() => setShowLanguageModal(true)}
+                className="flex-row items-center gap-4 p-4 border-b border-white/5">
+                <View className="items-center justify-center rounded-full bg-white/5 w-10 h-10 shrink-0 border border-white/5">
+                    <MaterialSymbols name="translate" size={20} color="white" />
+                </View>
+                <View className="flex-1 flex-row justify-between items-center pr-2">
+                    <Text className="text-base font-medium text-white">{t('language')}</Text>
+                    <Text className="text-white/50 text-sm">{languageNames[language]}</Text>
+                </View>
+                <MaterialSymbols name="chevron_right" size={20} color="gray" />
+            </TouchableOpacity>
         </View>
 
         <View className="items-center justify-center gap-4 mb-8">
             <TouchableOpacity>
-                <Text className="text-red-400 font-semibold text-sm">Log Out</Text>
+                <Text className="text-red-400 font-semibold text-sm">{t('logOut')}</Text>
             </TouchableOpacity>
-            <Text className="text-gray-600 text-xs">Version 2.0.1</Text>
+            <Text className="text-gray-600 text-xs">{t('version')} 2.0.1</Text>
         </View>
+
+        {/* Language Selection Modal */}
+        <Modal
+          visible={showLanguageModal}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowLanguageModal(false)}
+        >
+          <TouchableOpacity 
+            activeOpacity={1}
+            onPress={() => setShowLanguageModal(false)}
+            className="flex-1 bg-black/70 justify-center items-center px-6"
+          >
+            <View className="bg-[#1a1a1a] rounded-2xl w-full max-w-sm overflow-hidden border border-white/10">
+              <View className="p-4 border-b border-white/10">
+                <Text className="text-white text-lg font-bold text-center">{t('language')}</Text>
+              </View>
+              
+              <TouchableOpacity
+                onPress={() => { setLanguage('en'); setShowLanguageModal(false); }}
+                className={`flex-row items-center justify-between p-4 border-b border-white/5 ${language === 'en' ? 'bg-primary/10' : ''}`}
+              >
+                <Text className="text-white text-base">English</Text>
+                {language === 'en' && <MaterialSymbols name="check" size={20} color="#ccff00" />}
+              </TouchableOpacity>
+              
+              <TouchableOpacity
+                onPress={() => { setLanguage('es'); setShowLanguageModal(false); }}
+                className={`flex-row items-center justify-between p-4 ${language === 'es' ? 'bg-primary/10' : ''}`}
+              >
+                <Text className="text-white text-base">Español</Text>
+                {language === 'es' && <MaterialSymbols name="check" size={20} color="#ccff00" />}
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </Modal>
       </ScrollView>
     </View>
   );

@@ -1,50 +1,49 @@
-# Welcome to your Expo app 👋
+# 🚀 StudyFlow AI
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Tu voz, tus notas, tu éxito académico.**
 
-## Get started
+## ¿Qué es StudyFlow AI?
 
-1. Install dependencies
+StudyFlow AI transforma tu manera de estudiar. Graba tus clases o ideas, y nuestra Inteligencia Artificial las convierte automáticamente en resúmenes, tareas y quizzes listos para repasar. Diseñada con un estilo futurista para estudiantes que valoran su tiempo.
 
-   ```bash
-   npm install
-   ```
+## ¿Por qué StudyFlow?
 
-2. Start the app
+¿Cansado de perder horas transcribiendo grabaciones o pasando apuntes a limpio? StudyFlow AI es tu nuevo compañero de estudio inteligente que hace el trabajo pesado por ti.
 
-   ```bash
-   npx expo start
-   ```
+Utilizando la potencia de la automatización avanzada (n8n) y modelos de IA de última generación, StudyFlow escucha, entiende y organiza tu vida académica en segundos.
 
-In the output, you'll find options to open the app in a
+## ✨ Características Principales
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### 🎙️ Captura Inteligente de Voz
+Olvídate de escribir rápido. Graba la clase o dicta tus ideas con un solo toque. Nuestra tecnología de voz a texto captura cada detalle.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### 🧠 Resúmenes Automáticos con IA
+No más textos interminables. Obtén al instante los puntos clave, fechas de exámenes y conceptos vitales de cada grabación.
 
-## Get a fresh project
+### ⚡ Generador de Quizzes (Flashcards)
+Convierte tus notas en tarjetas de estudio interactivas automáticamente. Estudia de forma activa, no pasiva.
 
-When you're ready, run:
+### 🤖 Chat con tus Notas
+¿Tienes una duda sobre la clase de ayer? Pregúntale al Asistente AI y obtén respuestas basadas en tus propios apuntes.
+
+## 🛠️ Tecnología
+
+- **Frontend:** React Native & Expo
+- **Estilos:** NativeWind v4 (Tailwind CSS)
+- **Backend IA:** n8n + OpenAI
+- **Idiomas:** Español e Inglés
+
+## 📱 Capturas
+
+*Próximamente*
+
+## 🚀 Comenzar
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Hecho con 💚 para estudiantes que quieren más tiempo para vivir.

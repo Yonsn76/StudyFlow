@@ -1,0 +1,111 @@
+{
+  "name": "StudyFlow AI - Generate Flashcards",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "studyflow/flashcards",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-flashcards",
+      "name": "Webhook - Generate Flashcards",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "messages": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Eres un experto en crear flashcards educativas. Genera tarjetas de estudio efectivas basadas en el contenido proporcionado.\n\nReglas:\n- Cada flashcard debe tener una pregunta clara y una respuesta concisa\n- Incluye variedad: definiciones, conceptos, fechas, relaciones\n- Las preguntas deben promover el recuerdo activo\n- Genera entre 5-15 flashcards dependiendo del contenido\n\nResponde en formato JSON con un array de objetos: [{\"question\": \"...\", \"answer\": \"...\", \"difficulty\": \"easy|medium|hard\"}]"
+            },
+            {
+              "role": "user",
+              "content": "Genera flashcards para el siguiente contenido:\n\n{{ $json.content }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.5,
+          "maxTokens": 2000
+        }
+      },
+      "id": "openai-flashcards",
+      "name": "OpenAI - Generate Flashcards",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [460, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "openai-credentials",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const flashcards = JSON.parse($input.first().json.message.content);\n\nreturn {\n  json: {\n    id: Date.now().toString(),\n    createdAt: new Date().toISOString(),\n    sourceId: $('Webhook - Generate Flashcards').first().json.sourceId,\n    flashcards: flashcards,\n    totalCards: flashcards.length,\n    status: 'completed'\n  }\n};"
+      },
+      "id": "code-format-flashcards",
+      "name": "Format Flashcards",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "id": "respond-flashcards",
+      "name": "Respond Flashcards",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Generate Flashcards": {
+      "main": [
+        [
+          {
+            "node": "OpenAI - Generate Flashcards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - Generate Flashcards": {
+      "main": [
+        [
+          {
+            "node": "Format Flashcards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Flashcards": {
+      "main": [
+        [
+          {
+            "node": "Respond Flashcards",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["studyflow", "flashcards", "quiz"]
+}
